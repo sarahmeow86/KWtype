@@ -100,7 +100,7 @@ For every character, KWtype looks for the best way to produce it with your curre
 
 1. **A key on one of your layouts.** It presses the key with Shift and/or AltGr as needed. If the key is on another configured layout, KWtype switches to it through KWin and back again at the end.
 2. **Caps Lock + key.** This is for capital letters that have no key of their own but whose lowercase does, for example `È` from the `è` key on an Italian layout.
-3. **Dead key + base key.** For example, `ê` is typed as `^` and then `e`, the same way you would type it by hand.
+3. **Dead key + base key.** For example, `ê` is typed as `^` and then `e`, the same way you would type it by hand. KWtype pauses for about 50 ms before and after each of these sequences: without the pause, some applications (seen in a terminal) occasionally placed the composed character before the letters typed just ahead of it.
 4. **CTRL+SHIFT+U followed by the hex code.** This is the last resort. It only works in applications that support this shortcut, mostly GTK applications with IBus. Elsewhere you may see the hex digits instead of the character, and terminals treat CTRL+U as "delete the line".
 
 Steps 2 and 3 are not guesses. Before using either one, KWtype replays the key presses on a copy of your keymap and checks your compose table, and it uses the method only if the result is exactly the wanted character. Caps Lock does not behave the same on every layout: on AZERTY variants it can give digits instead of capitals. Dead keys only work if your compose table loads.

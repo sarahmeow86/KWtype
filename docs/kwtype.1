@@ -1,4 +1,4 @@
-.TH KWTYPE 1 "December 2026" "KWtype 0.2.1" "User Commands"
+.TH KWTYPE 1 "December 2026" "KWtype 0.2.2" "User Commands"
 .SH NAME
 kwtype \- type text on KDE Plasma Wayland
 .SH SYNOPSIS
@@ -84,6 +84,9 @@ then
 .B e
 for
 .BR \(^e ).
+.B kwtype
+pauses for about 50 milliseconds before and after each dead\-key sequence,
+so that the composed character cannot overtake the keys typed before it.
 .IP 4. 4
 CTRL+SHIFT+U followed by the hexadecimal code of the character.
 This works only in applications that implement the shortcut, mostly

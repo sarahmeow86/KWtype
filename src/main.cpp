@@ -282,10 +282,17 @@ int KWtype::handleText(const QStringList& text)
                 sendKey(KEY_CAPSLOCK);
                 sleep(5);
             } else if (auto deadSequence = xkb->deadKeySequenceFromChar(ch, currentLayout)) {
-                // Compose it the way a user would: dead key, then base key (ê = ^ + e)
+                // Compose it the way a user would: dead key, then base key (ê = ^ + e).
+                // Let the compositor and client settle around the sequence: some
+                // clients (seen in a terminal) otherwise move the composed character
+                // ahead of the keys typed just before it.
                 switchLayout(deadSequence->first.layout, currentLayout);
+                wl_display_roundtrip_queue(m_connectionThreadObject->display(), *m_eventQueue);
+                sleep(50);
                 if (!typeCode(deadSequence->first.level, deadSequence->first.code) || !typeCode(deadSequence->second.level, deadSequence->second.code))
                     ret = 2;
+                wl_display_roundtrip_queue(m_connectionThreadObject->display(), *m_eventQueue);
+                sleep(50);
             } else {
                 // Last resort: CTRL+SHIFT+U <UNICODE HEX>. Only works in clients
                 // that implement it; terminals read CTRL+U as "kill line".
@@ -337,7 +344,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     QCoreApplication::setApplicationName("KWtype");
-    QCoreApplication::setApplicationVersion("0.2.1");
+    QCoreApplication::setApplicationVersion("0.2.2");
 
     QCommandLineParser parser;
     parser.setApplicationDescription("Virtual keyboard input tool for KDE Wayland");

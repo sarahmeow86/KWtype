@@ -258,7 +258,8 @@ int KWtype::handleText(const QStringList& text)
         for (auto chp = ucs4String.begin(); chp != ucs4String.end(); ++chp) {
             auto chIdx = std::distance(ucs4String.begin(), chp);
             auto ch = *chp;
-            xkb_keysym_t keysym = xkb_utf32_to_keysym(ch);
+            // A newline means the Enter key: XKB maps U+000A to Linefeed, which no layout has
+            xkb_keysym_t keysym = ch == U'\n' ? XKB_KEY_Return : xkb_utf32_to_keysym(ch);
             if (keysym == XKB_KEY_NoSymbol) {
                 std::cerr << "Failed to convert character '0x" << std::format("{:X}", ch) << "' to keysym\n";
                 ret = 2;
@@ -336,7 +337,7 @@ int main(int argc, char **argv)
 {
     QCoreApplication app(argc, argv);
     QCoreApplication::setApplicationName("KWtype");
-    QCoreApplication::setApplicationVersion("0.2.0");
+    QCoreApplication::setApplicationVersion("0.2.1");
 
     QCommandLineParser parser;
     parser.setApplicationDescription("Virtual keyboard input tool for KDE Wayland");

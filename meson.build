@@ -1,7 +1,7 @@
 project(
     'KWtype',
     'cpp',
-    version: '0.2.0',
+    version: '0.2.1',
     license: 'MIT',
     default_options: [
         'buildtype=release',
@@ -31,6 +31,7 @@ src_files = files(
 )
 
 install_data(desktop_file, install_dir : get_option('datadir') / 'applications')
+install_man('docs/kwtype.1')
 
 executable(
     project_name,

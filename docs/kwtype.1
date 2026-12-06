@@ -1,0 +1,144 @@
+.TH KWTYPE 1 "December 2026" "KWtype 0.2.1" "User Commands"
+.SH NAME
+kwtype \- type text on KDE Plasma Wayland
+.SH SYNOPSIS
+.B kwtype
+.RI [ options ]
+.RI [ text ...]
+.br
+.B kwtype
+.RI [ options ]
+.B \-\-stdin
+.SH DESCRIPTION
+.B kwtype
+types
+.I text
+into the window that has keyboard focus, then exits.
+It sends synthetic key events through KWin's privileged Fake Input
+protocol, so it works only in a KDE Plasma Wayland session.
+.PP
+Several
+.I text
+arguments are typed one after the other, with nothing in between.
+A newline in the text presses Enter.
+Use
+.B \-\-
+before text that starts with a dash.
+.SH OPTIONS
+.TP
+.BR \-s ", " \-\-stdin
+Read UTF\-8 text from standard input until EOF and type it.
+Whitespace and newlines are kept.
+It cannot be combined with
+.I text
+arguments.
+The text never appears in the process list, which makes this option
+suitable for passwords.
+.TP
+.BR \-d ", " \-\-key\-delay " \fIms\fR"
+Wait
+.I ms
+milliseconds between one character and the next.
+The default is 0.
+.TP
+.BR \-H ", " \-\-key\-hold " \fIms\fR"
+Hold each key down for
+.I ms
+milliseconds before releasing it.
+The default is 2.
+.TP
+.B \-\-no\-flush
+Do not flush the Wayland connection after each key event.
+Events may then be batched or lost when
+.B kwtype
+exits; mainly useful for debugging.
+.TP
+.BR \-v ", " \-\-version
+Print the version and exit.
+.TP
+.BR \-h ", " \-\-help
+Print the list of options and exit.
+.B \-\-help\-all
+also lists the generic Qt options.
+.SH HOW CHARACTERS ARE TYPED
+For every character,
+.B kwtype
+tries these methods in order and uses the first one that works with the
+current keyboard configuration:
+.IP 1. 4
+A key on one of the configured layouts, with Shift and/or AltGr as needed.
+If the key is on another layout,
+.B kwtype
+switches to it through KWin and restores the original layout at the end.
+.IP 2. 4
+Caps Lock and a key, for capital letters that have no key of their own
+(for example
+.B \(`E
+from the
+.B \(`e
+key of an Italian layout).
+.IP 3. 4
+A dead key followed by a base key (for example
+.B \(ha
+then
+.B e
+for
+.BR \(^e ).
+.IP 4. 4
+CTRL+SHIFT+U followed by the hexadecimal code of the character.
+This works only in applications that implement the shortcut, mostly
+GTK applications with IBus; terminals read CTRL+U as
+\(lqdelete the line\(rq.
+.PP
+Methods 2 and 3 are checked before use: the key presses are replayed on
+the user's keymap and compose table, and the method is used only if it
+produces exactly the wanted character.
+Dead keys therefore work only if the compose table loads; a
+.I \(ti/.XCompose
+that includes a missing file stops it from loading.
+.SH EXIT STATUS
+.TP
+.B 0
+All text was typed.
+.TP
+.B 1
+Typing could not start: KWin's keyboard DBus service is missing, KWin
+refused the Fake Input protocol,
+.B \-\-stdin
+was combined with
+.I text
+arguments, or standard input could not be read.
+.TP
+.B 2
+The text was typed, but at least one character could not be converted to
+a key and was skipped.
+.SH FILES
+.TP
+.I /usr/share/applications/kwtype.desktop
+Declares the
+.I org_kde_kwin_fake_input
+interface.
+KWin grants the protocol only to programs whose desktop entry declares it,
+so this file must be installed and its
+.B Exec
+line must point to the
+.B kwtype
+binary that runs.
+.TP
+.I \(ti/.XCompose
+User compose table, used for dead keys.
+Keep
+.B include \(dq%L\(dq
+in it so that the system table for the locale is loaded too.
+.SH EXAMPLES
+.EX
+kwtype "Hello, world!"
+sleep 3; kwtype "typed into the window focused meanwhile"
+kwtype \-\-key\-delay 20 "slower typing"
+printf \(aqsecret\(aq | kwtype \-\-stdin
+.EE
+.SH SEE ALSO
+.BR wtype (1),
+.BR xdotool (1)
+.PP
+Project page: https://github.com/sarahmeow86/KWtype
